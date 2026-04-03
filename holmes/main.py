@@ -51,6 +51,8 @@ from holmes.checks.checks_cli import checks_app
 from holmes.common.cli_commons import (
     opt_api_key,
     opt_config_file,
+    opt_context_window,
+    opt_max_output_tokens,
     opt_model,
     opt_use_langchain_llm,
     opt_verbose,
@@ -202,6 +204,8 @@ def ask(
     verbose: Optional[List[bool]] = opt_verbose,
     log_costs: bool = opt_log_costs,
     use_langchain_llm: Optional[bool] = opt_use_langchain_llm,
+    context_window: Optional[int] = opt_context_window,
+    max_output_tokens: Optional[int] = opt_max_output_tokens,
     # semi-common options
     destination: Optional[DestinationType] = opt_destination,
     slack_token: Optional[str] = opt_slack_token,
@@ -295,6 +299,8 @@ def ask(
         slack_token=slack_token,
         slack_channel=slack_channel,
         use_langchain_llm=use_langchain_llm,
+        context_window=context_window,
+        max_output_tokens=max_output_tokens,
     )
 
     # Create tracer if trace option is provided
@@ -462,6 +468,9 @@ def alertmanager(
 
     max_steps: Optional[int] = opt_max_steps,
     verbose: Optional[List[bool]] = opt_verbose,
+    use_langchain_llm: Optional[bool] = opt_use_langchain_llm,
+    context_window: Optional[int] = opt_context_window,
+    max_output_tokens: Optional[int] = opt_max_output_tokens,
     # advanced options for this command
     destination: Optional[DestinationType] = opt_destination,
     slack_token: Optional[str] = opt_slack_token,
@@ -478,6 +487,9 @@ def alertmanager(
         api_key=api_key,
         model=model,
         max_steps=max_steps,
+        use_langchain_llm=use_langchain_llm,
+        context_window=context_window,
+        max_output_tokens=max_output_tokens,
         alertmanager_url=alertmanager_url,
         alertmanager_username=alertmanager_username,
         alertmanager_password=alertmanager_password,
@@ -590,6 +602,9 @@ def jira(
 
     max_steps: Optional[int] = opt_max_steps,
     verbose: Optional[List[bool]] = opt_verbose,
+    use_langchain_llm: Optional[bool] = opt_use_langchain_llm,
+    context_window: Optional[int] = opt_context_window,
+    max_output_tokens: Optional[int] = opt_max_output_tokens,
     json_output_file: Optional[str] = opt_json_output_file,
 ):
     """
@@ -602,6 +617,9 @@ def jira(
         api_key=api_key,
         model=model,
         max_steps=max_steps,
+        use_langchain_llm=use_langchain_llm,
+        context_window=context_window,
+        max_output_tokens=max_output_tokens,
         jira_url=jira_url,
         jira_username=jira_username,
         jira_api_key=jira_api_key,
@@ -791,6 +809,9 @@ def github(
 
     max_steps: Optional[int] = opt_max_steps,
     verbose: Optional[List[bool]] = opt_verbose,
+    use_langchain_llm: Optional[bool] = opt_use_langchain_llm,
+    context_window: Optional[int] = opt_context_window,
+    max_output_tokens: Optional[int] = opt_max_output_tokens,
 ):
     """
     Investigate a GitHub issue
@@ -802,6 +823,9 @@ def github(
         api_key=api_key,
         model=model,
         max_steps=max_steps,
+        use_langchain_llm=use_langchain_llm,
+        context_window=context_window,
+        max_output_tokens=max_output_tokens,
         github_url=github_url,
         github_owner=github_owner,
         github_pat=github_pat,
@@ -866,6 +890,9 @@ def pagerduty(
 
     max_steps: Optional[int] = opt_max_steps,
     verbose: Optional[List[bool]] = opt_verbose,
+    use_langchain_llm: Optional[bool] = opt_use_langchain_llm,
+    context_window: Optional[int] = opt_context_window,
+    max_output_tokens: Optional[int] = opt_max_output_tokens,
     json_output_file: Optional[str] = opt_json_output_file,
 ):
     """
@@ -878,6 +905,9 @@ def pagerduty(
         api_key=api_key,
         model=model,
         max_steps=max_steps,
+        use_langchain_llm=use_langchain_llm,
+        context_window=context_window,
+        max_output_tokens=max_output_tokens,
         pagerduty_api_key=pagerduty_api_key,
         pagerduty_user_email=pagerduty_user_email,
         pagerduty_incident_key=pagerduty_incident_key,
@@ -942,6 +972,9 @@ def opsgenie(
 
     max_steps: Optional[int] = opt_max_steps,
     verbose: Optional[List[bool]] = opt_verbose,
+    use_langchain_llm: Optional[bool] = opt_use_langchain_llm,
+    context_window: Optional[int] = opt_context_window,
+    max_output_tokens: Optional[int] = opt_max_output_tokens,
     documents: Optional[str] = opt_documents,
 ):
     """
@@ -954,6 +987,9 @@ def opsgenie(
         api_key=api_key,
         model=model,
         max_steps=max_steps,
+        use_langchain_llm=use_langchain_llm,
+        context_window=context_window,
+        max_output_tokens=max_output_tokens,
         opsgenie_api_key=opsgenie_api_key,
         opsgenie_team_integration_key=opsgenie_team_integration_key,
         opsgenie_query=opsgenie_query,

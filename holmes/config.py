@@ -64,6 +64,8 @@ class Config(RobustaBaseConfig):
     max_steps: int = 100
     cluster_name: Optional[str] = None
     use_langchain_llm: bool = False  # if True, use LangChain ChatOpenAI/ChatAnthropic instead of LiteLLM
+    context_window: Optional[int] = None
+    max_output_tokens: Optional[int] = None
 
     alertmanager_url: Optional[str] = None
     alertmanager_username: Optional[str] = None
@@ -546,6 +548,13 @@ class Config(RobustaBaseConfig):
         api_version = model_params.pop("api_version", api_version)
         model_name = model_params.pop("name", None) or model_key or model
         sentry_sdk.set_tag("model_name", model_name)
+
+        # Add top-level Config context_window and max_output_tokens if specified
+        # These override model defaults but can be overridden by per-model settings
+        if self.context_window is not None and "context_window" not in model_params:
+            model_params["context_window"] = self.context_window
+        if self.max_output_tokens is not None and "max_output_tokens" not in model_params:
+            model_params["max_output_tokens"] = self.max_output_tokens
 
         # Check if we should use LangChain LLM instead of direct LiteLLM
         # Priority: config file setting > environment variable

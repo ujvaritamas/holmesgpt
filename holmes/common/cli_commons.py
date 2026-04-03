@@ -29,3 +29,13 @@ opt_use_langchain_llm: Optional[bool] = typer.Option(
     "--use-langchain-llm/--no-use-langchain-llm",
     help="Use LangChain ChatOpenAI/ChatAnthropic instead of LiteLLM (useful for custom proxy endpoints)",
 )
+opt_context_window: Optional[int] = typer.Option(
+    None,
+    "--context-window",
+    help="Maximum context window size in tokens for LangChain LLM (if not specified, uses model defaults)",
+)
+opt_max_output_tokens: Optional[int] = typer.Option(
+    None,
+    "--max-output-tokens",
+    help="Maximum output tokens for LangChain LLM (if not specified, uses model defaults)",
+)
