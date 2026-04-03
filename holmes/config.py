@@ -21,6 +21,8 @@ from holmes.common.env_vars import ROBUSTA_CONFIG_PATH
 from holmes.core.init_event import EventCallback, StatusEvent, StatusEventKind
 from holmes.core.llm import DefaultLLM, LLMModelRegistry
 from holmes.core.tools import Toolset
+
+from holmes.core.langchain_llm import LangChainLLM
 from holmes.core.tools_utils.tool_executor import ToolExecutor
 from holmes.core.toolset_manager import ToolsetManager
 from holmes.core.transformers.llm_summarize import LLMSummarizeTransformer
@@ -63,6 +65,9 @@ class Config(RobustaBaseConfig):
     fast_model: Optional[str] = None
     max_steps: int = 100
     cluster_name: Optional[str] = None
+    use_langchain_llm: bool = False  # if True, use LangChain ChatOpenAI/ChatAnthropic instead of LiteLLM
+    context_window: Optional[int] = None
+    max_output_tokens: Optional[int] = None
 
     alertmanager_url: Optional[str] = None
     alertmanager_username: Optional[str] = None
@@ -519,7 +524,7 @@ class Config(RobustaBaseConfig):
         model_key: Optional[str] = None,
         tracer=None,
         on_event: EventCallback = None,
-    ) -> "DefaultLLM":
+    ) -> Union[DefaultLLM, LangChainLLM]:
         sentry_sdk.set_tag("requested_model", model_key)
         model_entry = self.llm_model_registry.get_model_params(model_key)
         model_params = model_entry.model_dump(exclude_none=True)
@@ -545,16 +550,37 @@ class Config(RobustaBaseConfig):
         api_version = model_params.pop("api_version", api_version)
         model_name = model_params.pop("name", None) or model_key or model
         sentry_sdk.set_tag("model_name", model_name)
-        llm = DefaultLLM(
-            model=model,
-            api_key=api_key,
-            api_base=api_base,
-            api_version=api_version,
-            args=model_params,
-            tracer=tracer,
-            name=model_name,
-            is_robusta_model=is_robusta_model,
-        )  # type: ignore
+
+        # Add top-level Config context_window and max_output_tokens if specified
+        # These override model defaults but can be overridden by per-model settings
+        if self.context_window is not None and "context_window" not in model_params:
+            model_params["context_window"] = self.context_window
+        if self.max_output_tokens is not None and "max_output_tokens" not in model_params:
+            model_params["max_output_tokens"] = self.max_output_tokens
+
+        # Check if we should use LangChain LLM instead of direct LiteLLM
+        # Priority: config file setting > environment variable
+        use_langchain = self.use_langchain_llm or os.environ.get("USE_LANGCHAIN_LLM", "false").lower() == "true"
+
+        if use_langchain:
+            llm = LangChainLLM(
+                model=model,
+                api_key=api_key,
+                base_url=api_base,
+                **model_params,
+            )  # type: ignore
+        else:
+            llm = DefaultLLM(
+                model=model,
+                api_key=api_key,
+                api_base=api_base,
+                api_version=api_version,
+                args=model_params,
+                tracer=tracer,
+                name=model_name,
+                is_robusta_model=is_robusta_model,
+            )  # type: ignore
+
         context_size = self._format_token_count(llm.get_context_window_size())
         max_response = self._format_token_count(llm.get_maximum_output_token())
         if self._model_source and self._model_source != "default":
