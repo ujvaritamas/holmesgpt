@@ -21,6 +21,8 @@ from holmes.common.env_vars import ROBUSTA_CONFIG_PATH
 from holmes.core.init_event import EventCallback, StatusEvent, StatusEventKind
 from holmes.core.llm import DefaultLLM, LLMModelRegistry
 from holmes.core.tools import Toolset
+
+from holmes.core.langchain_llm import LangChainLLM
 from holmes.core.tools_utils.tool_executor import ToolExecutor
 from holmes.core.toolset_manager import ToolsetManager
 from holmes.core.transformers.llm_summarize import LLMSummarizeTransformer
@@ -522,7 +524,7 @@ class Config(RobustaBaseConfig):
         model_key: Optional[str] = None,
         tracer=None,
         on_event: EventCallback = None,
-    ) -> "DefaultLLM":
+    ) -> Union[DefaultLLM, LangChainLLM]:
         sentry_sdk.set_tag("requested_model", model_key)
         model_entry = self.llm_model_registry.get_model_params(model_key)
         model_params = model_entry.model_dump(exclude_none=True)
@@ -561,7 +563,6 @@ class Config(RobustaBaseConfig):
         use_langchain = self.use_langchain_llm or os.environ.get("USE_LANGCHAIN_LLM", "false").lower() == "true"
 
         if use_langchain:
-            from holmes.core.langchain_llm import LangChainLLM
             llm = LangChainLLM(
                 model=model,
                 api_key=api_key,
